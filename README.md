@@ -54,3 +54,5 @@ Captura no gw: `tcpdump -i any -nn -w /shared/http-ssh.pcap 'tcp port 80 or tcp 
 
 ## Bônus (8080)
 Descomente `gw[bridged]` e `gw[port]` no `lab.conf`. O `gw.startup` identifica a interface bridged (a que recebe IP 172.x do Docker) e o `firewall.sh` cria o DNAT para o `web`. Teste em `http://<IP-do-host>:8080`.
+
+...
