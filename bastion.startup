@@ -1,0 +1,26 @@
+ip addr add 10.10.1.22/24 dev eth0
+ip link set eth0 up
+ip route add default via 10.10.1.1
+
+U=leah
+id $U >/dev/null 2>&1 || useradd -m -s /bin/bash $U
+usermod -p '*' $U            # sem senha, mas conta nao fica "locked" para o sshd
+install -d -m 700 -o $U -g $U /home/$U/.ssh
+touch /home/$U/.ssh/authorized_keys
+chown $U:$U /home/$U/.ssh/authorized_keys && chmod 600 /home/$U/.ssh/authorized_keys
+
+# chaves de host geradas no boot (nunca na imagem)
+ssh-keygen -A
+mkdir -p /run/sshd /etc/ssh/sshd_config.d
+grep -q '^Include /etc/ssh/sshd_config.d' /etc/ssh/sshd_config || \
+  sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' /etc/ssh/sshd_config
+/usr/sbin/sshd
+
+# recebe SOMENTE chaves publicas via /shared (admin e ext publicam la no boot)
+nohup setsid sh -c '
+for i in $(seq 1 90); do
+  for k in /shared/admin.pub /shared/ext.pub; do
+    [ -s $k ] && ! grep -qF "$(cut -d" " -f2 $k)" /home/'$U'/.ssh/authorized_keys && cat $k >> /home/'$U'/.ssh/authorized_keys
+  done
+  sleep 2
+done' >/dev/null 2>&1 &

@@ -1,0 +1,14 @@
+# Descobre as interfaces (se houver bridged, ela tem IP 172.x do Docker)
+BR=""
+for i in $(ls /sys/class/net | grep '^eth'); do
+  ip -4 addr show $i | grep -qE 'inet 172\.(1[6-9]|2[0-9]|3[01])\.' && BR=$i
+done
+set -- $(ls /sys/class/net | grep '^eth' | grep -vx "${BR:-none}" | sort -V)
+export INET=$1 DMZ=$2 LAN=$3 BR
+
+ip addr add 203.0.113.1/24 dev $INET
+ip addr add 10.10.1.1/24 dev $DMZ
+ip addr add 10.10.2.1/24 dev $LAN
+ip link set $INET up; ip link set $DMZ up; ip link set $LAN up
+
+sh /etc/lsor/firewall.sh

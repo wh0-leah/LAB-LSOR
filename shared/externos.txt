@@ -1,0 +1,5 @@
+T6 OK - mesma pagina do T1 via DNAT
+T7 OK - hostname='bastion'
+T8 OK - portas abertas: 80 2222 
+T9 OK - 10.10.1.80 inalcancavel da Internet
+T10: rode no web ->  grep 203.0.113.50 /var/log/nginx/sarah2leah-access.log | tail -3

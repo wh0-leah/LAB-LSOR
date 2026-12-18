@@ -1,0 +1,5 @@
+T1 OK - 200 e pagina da dupla
+T2 OK - JSON: {"status":"ok","service":"web","dupla":"sarah2leah"}
+T3 OK - 404 personalizado
+T4 OK - hostname='bastion'
+T5 OK - leah@10.10.1.22: Permission denied (publickey).
